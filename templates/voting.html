@@ -1,0 +1,71 @@
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <h2>Simple Vote</h2>
+
+        <button class="btn" onclick="voteYes()">Vote Yes</button>
+        <button class="btn" onclick="voteNo()">Vote No</button>
+        <button class="btn" onclick="viewResult()">View Result</button>
+        <form action="/main" method="post">
+            <input type="submit" value="Main">
+        </form>
+        <p id="view_yes"></p>
+        <p id="view_no"></p>
+        <p id="message"></p>
+
+        <script src="https://cdn.jsdelivr.net/npm/web3@1.5.2/dist/web3.min.js"></script>
+        <script>
+            // Replace with your simpleVote contract address from Remix.
+            const contractAddress = "0x9f49a7acecc7d1c73c3daac478567a89ed0c9279";
+            const contractABI = [
+                {"inputs":[],"name":"voteYes","outputs":[],"stateMutability":"nonpayable","type":"function"},
+                {"inputs":[],"name":"voteNo","outputs":[],"stateMutability":"nonpayable","type":"function"},
+                {"inputs":[],"name":"result","outputs":[{"internalType":"uint256","name":"","type":"uint256"},{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+                {"inputs":[],"name":"yes","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+                {"inputs":[],"name":"no","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"}
+            ];
+
+            const web3 = new Web3(Web3.givenProvider);
+            const contract = new web3.eth.Contract(contractABI, contractAddress);
+
+            async function voteYes() {
+                try {
+                    const accounts = await web3.eth.requestAccounts();
+                    await contract.methods.voteYes().send({from: accounts[0]});
+                    document.getElementById("message").innerText = "Voted Yes.";
+                    await viewResult();
+                } catch (error) {
+                    document.getElementById("message").innerText = error.message;
+                }
+            }
+
+            async function voteNo() {
+                try {
+                    const accounts = await web3.eth.requestAccounts();
+                    await contract.methods.voteNo().send({from: accounts[0]});
+                    document.getElementById("message").innerText = "Voted No.";
+                    await viewResult();
+                } catch (error) {
+                    document.getElementById("message").innerText = error.message;
+                }
+            }
+
+            async function viewResult() {
+                try {
+                    // Note: result() returns (no, yes) in vote.sol
+                    const res = await contract.methods.result().call();
+                    const noVotes = res[0];
+                    const yesVotes = res[1];
+                    document.getElementById("view_yes").innerText = "Yes Votes: " + yesVotes;
+                    document.getElementById("view_no").innerText = "No Votes: " + noVotes;
+                } catch (error) {
+                    document.getElementById("message").innerText = error.message;
+                }
+            }
+        </script>
+    </div>
+</body>

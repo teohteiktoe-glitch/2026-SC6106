@@ -34,6 +34,10 @@ def store():
 def trackInvoice():
     return(render_template("trackInvoice.html"))
 
+@app.route("/voting", methods=["GET","POST"])
+def voting():
+    return(render_template("voting.html"))
+
 @app.route("/log", methods=["GET","POST"])
 def log():
     conn = sqlite3.connect('user.db')
@@ -46,6 +50,16 @@ def log():
     c.close()
     conn.close()
     return(render_template("log.html",r=r))
+
+@app.route("/deletelog", methods=["GET","POST"])
+def deletelog():
+    conn = sqlite3.connect('user.db')
+    c = conn.cursor()
+    c.execute("delete from user")
+    conn.commit()
+    c.close()
+    conn.close()
+    return(render_template("deletelog.html"))
 
 if __name__ == "__main__":
     app.run()
